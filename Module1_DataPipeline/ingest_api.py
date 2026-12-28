@@ -2,23 +2,30 @@ import requests
 
 url = "https://dummyjson.com/products"
 
-response = requests.get(
-    url,
-    params={"limit": 5, "skip": 5},
-    timeout=20,
-)
+limit = 5
+skip = 0
+all_products = []
 
-print("HTTP status:", response.status_code)
-response.raise_for_status()
+while True:
+    response = requests.get(
+        url,
+        params={"limit": limit, "skip": skip},
+        timeout=20,
+    )
 
-payload = response.json()
+    response.raise_for_status()
+    payload = response.json()
 
-print("Các khóa:", payload.keys())
-print("Số sản phẩm nhận được:", len(payload["products"]))
+    products = payload.get("products", [])
+    if not products:
+        break
 
-# Xem một bản ghi, bao gồm các trường JSON lồng nhau.
-print("Tổng sản phẩm trên nguồn:", payload["total"])
-print("Skip:", payload["skip"])
+    all_products.extend(products)
+    print(f"Skip: {skip} | Nhận: {len(products)}")
 
-for product in payload["products"]:
-    print(product["id"], product["title"])
+    skip += len(products)
+
+    if skip >= payload["total"]:
+        break
+
+print("Tổng sản phẩm đã lấy:", len(all_products))
