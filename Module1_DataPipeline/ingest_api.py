@@ -1,11 +1,10 @@
 import requests
-from pprint import pprint
 
 url = "https://dummyjson.com/products"
 
 response = requests.get(
     url,
-    params={"limit": 5, "skip": 0},
+    params={"limit": 5, "skip": 5},
     timeout=20,
 )
 
@@ -18,4 +17,8 @@ print("Các khóa:", payload.keys())
 print("Số sản phẩm nhận được:", len(payload["products"]))
 
 # Xem một bản ghi, bao gồm các trường JSON lồng nhau.
-pprint(payload["products"][0])
+print("Tổng sản phẩm trên nguồn:", payload["total"])
+print("Skip:", payload["skip"])
+
+for product in payload["products"]:
+    print(product["id"], product["title"])
