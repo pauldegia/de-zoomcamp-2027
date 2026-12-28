@@ -1,0 +1,12 @@
+# Python environment and generated files
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded data and generated databases
+data/
+*.duckdb
+*.duckdb.wal
+
+# Personal notes
+note.txtle
