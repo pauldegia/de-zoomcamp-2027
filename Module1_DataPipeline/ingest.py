@@ -1,3 +1,4 @@
+import argparse
 import time, resource
 from pathlib import Path
 from urllib.request import urlretrieve
@@ -45,11 +46,19 @@ data_dir.mkdir(parents=True, exist_ok=True)
 base_url = "https://d37ci6vzurychx.cloudfront.net"
 
 # 1. Taxi trip records (Green)
-trip_filename = "green_tripdata_2026-01.parquet"
+trip_filename = f"{args.service}_tripdata_{args.year}-{args.month:02d}.parquet"
+
+print(f"File will be as: {trip_filename}")
+
 urlretrieve(
     f"{base_url}/trip-data/{trip_filename}",
     data_dir / trip_filename,
 )
+
+table_name = f"{args.service}_trips_{args.year}_{args.month:02d}"
+
+print(f"File: {trip_filename}")
+print(f"Table: {table_name}")
 
 # 2. Taxi zone lookup.
 urlretrieve(
@@ -61,14 +70,14 @@ print("Annoucment: Finish downloading files.OK!")
 
 # Ingest with Python to DuckDB
 db_path = data_dir.parent / "nyc_taxi.duckdb"
-trips_path = data_dir / trip_filename  # green-trip
+trips_path = data_dir / trip_filename  # green_tripdata_2026-01.parquet
 
 # Create database if it doesn't exist.
 with duckdb.connect(str(db_path)) as connection:
-    # 1. Create table and load data from Parquet. (green-trip)
+    # 1. Create table and load data from Parquet. (green-trip). Use table name as trip_filename
     connection.execute(
-        """
-        CREATE OR REPLACE TABLE green_trips AS
+        f"""
+        CREATE OR REPLACE TABLE "{table_name}" AS 
         SELECT *
         FROM read_parquet(?)
     """,
@@ -85,9 +94,9 @@ with duckdb.connect(str(db_path)) as connection:
     )
 
     # Check the number of records ingested.
-    connection.sql("""
-        SELECT 'green_trips' AS table_name, COUNT(*) AS total_rows
-        FROM green_trips
+    connection.sql(f"""
+        SELECT '{table_name}' AS table_name, COUNT(*) AS total_rows
+        FROM {table_name}
 
         UNION ALL
 
